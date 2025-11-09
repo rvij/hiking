@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenger Hiking Group Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Use the Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold text-center text-green-800">Challenger Hiking Group</h1>
+            <p class="text-xl text-center text-gray-600">Trail Log Dashboard</p>
+        </header>
+
+        <!-- Key Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Total Hikes -->
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Total Hikes</h2>
+                <div class="text-5xl font-extrabold text-green-700 my-2">375</div>
+                <p class="text-gray-600">Since April 17, 2016</p>
+            </div>
+            <!-- First Hike -->
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">First Hike</h2>
+                <div class="text-3xl font-bold text-green-700 my-2 pt-2">Five Canyons Trail</div>
+                <p class="text-gray-600">April 17, 2016</p>
+            </div>
+            <!-- Most Active Year -->
+            <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Most Active Year</h2>
+                <div class="text-3xl font-bold text-green-700 my-2 pt-2">2025</div>
+                <p class="text-gray-600">with 51 Hikes</p>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Hikes Per Year Chart -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Hikes Per Year</h2>
+                <canvas id="hikesPerYearChart"></canvas>
+            </div>
+            <!-- Top 10 Locations Chart -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Top 10 Locations</h2>
+                <canvas id="topLocationsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Milestone Hikes Timeline -->
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-center">Major Milestones</h2>
+            <!-- Timeline Container -->
+            <div class="relative border-l-4 border-green-700 ml-4">
+                <div id="milestone-list" class="space-y-8">
+                    <!-- Milestones will be injected here by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Epic, Scenic, Weather & Breakfast Hikes Grid (2x2) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+            <!-- Epic Hikes Section -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Most Demanding Hikes</h2>
+                <ul id="epic-hikes-list" class="divide-y divide-gray-200">
+                    <!-- Epic hikes will be injected here by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Scenic Hikes Section -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Most Stunning & Beautiful Hikes</h2>
+                <ul id="scenic-hikes-list" class="divide-y divide-gray-200">
+                    <!-- Scenic hikes will be injected here by JavaScript -->
+                </ul>
+            </div>
+
+            <!-- Weather Hikes Section -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Windy & Rainy Hikes</h2>
+                <ul id="weather-hikes-list" class="divide-y divide-gray-200">
+                    <!-- Weather hikes will be injected here by JavaScript -->
+                </ul>
+            </div>
+            
+            <!-- New Breakfast Hikes Section -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center">Post-Hike Breakfast</h2>
+                <ul id="breakfast-hikes-list" class="divide-y divide-gray-200">
+                    <!-- Breakfast hikes will be injected here by JavaScript -->
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Data from the Log ---
+
+        const hikesPerYear = {
+            '2016': 31,
+            '2017': 40,
+            '2018': 48,
+            '2019': 34,
+            '2020': 11,
+            '2021': 36,
+            '2022': 35,
+            '2023': 40,
+            '2024': 49,
+            '2025': 51
+        };
+
+        const topLocations = [
+            { name: 'Mission Peak', count: 40 },
+            { name: 'Pleasanton Ridge', count: 35 },
+            { name: 'Dry Creek', count: 25 },
+            { name: 'Lake Chabot', count: 22 },
+            { name: 'Redwood/Reinhardt', count: 18 },
+            { name: 'Sunol Park', count: 18 },
+            { name: 'Las Trampas', count: 17 },
+            { name: 'Vargas Plateau', count: 10 },
+            { name: 'Mill Creek', count: 9 },
+            { name: 'Sunol Peak', count: 9 }
+        ];
+
+        const milestones = [
+            { hike: 350, date: '6/23/2025', location: 'Stevens Canyon' },
+            { hike: 300, date: '7/26/2024', location: 'Mission Peak' },
+            { hike: 250, date: '4/23/2023', location: 'Dublin Ridge' },
+            { hike: 200, date: '12/19/2021', location: 'Sanborn County Park' },
+            { hike: 150, date: '11/28/2019', location: 'Alameda Creek Trail' },
+            { hike: 100, date: '7/22/2018', location: 'Redwoods Regional Park' },
+            { hike: 50, date: '7/2/2017', location: 'Pleasanton Ridge' },
+            { hike: 25, date: '11/6/2016', location: 'Don Edwards Park' }
+        ];
+
+        const epicHikes = [
+            { location: 'White Mountain Peak', details: 'Hike #310: Awesome hike to the 3rd highest mountain in California (14,252 ft).' },
+            { location: 'Mount Dana Summit', details: 'Hike #307: A challenging hike to the summit at 13,000 ft elevation.' },
+            { location: 'Everest Base Camp, Nepal', details: 'Hike #314: An iconic and demanding high-altitude trek.' },
+            { location: 'Alta Peak, Sequoia NP', details: 'Hike #349: A demanding 15.5-mile round trip with nearly 4,000 ft of elevation gain.' },
+            { location: 'Shiva Murugan Temple Walk', details: 'Hike #374: A 20-plus-mile journey that took about 7.5 hours.' },
+            { location: 'Ohlone Wilderness (Del Valle to Sunol)', details: 'Hike #347: A challenging endurance hike through rugged terrain.' },
+            { location: 'Taylor Ranch / Sunol Peak', details: 'Hike #305: An active and strenuous 16+ mile hike.' }
+        ];
+
+        const scenicHikes = [
+            { location: 'Russian Ridge to Mindego Hill', details: 'Hike #340: A stunning and spectacular hike through lush green hills surrounded by a sea of fog.' },
+            { location: 'Mori Point & Sweeney Ridge', details: 'Hike #255: Brilliant 8+ mile hike in Pacifica with amazing wildflowers and lovely views of the Pacific Ocean.' },
+            { location: 'Dipsea Trail (Stinson Beach)', details: 'Hike #351: Enchanting trail with a blend of open coastal vistas, shaded woodlands, and towering redwoods.' },
+            { location: 'Mount Diablo Summit', details: 'Hike #338: Excellent hike... The weather was pleasant and views were spectacular.' },
+            { location: 'San Pedro Valley & McNee State Park', details: 'Hike #108: A scenic hike with brilliant views of the pacific oceans and surrounding hills.' },
+            { location: 'Marin Headlands (Kirby Cove)', details: 'Hike #82: Visited a beach on a quiet side of the Golden Gate Bridge. Amazing scenery with spring flower blooming.' },
+            { location: 'Sibley Volcanic Preserve', details: 'Hike #280: Dawn trek with breathtaking vistas of verdant hills enveloped in mist, complemented by a mesmerizing sunrise.' },
+            { location: 'Los Vaqueros Reservoir', details: 'Hike #88: A wonderful hike and a picnic in a picturesque setting... Mother Nature offers bounty of scenery, colors and flowers.' }
+        ];
+
+        const weatherHikes = [
+            { location: 'Sunol Peak', details: 'Hike #355: A scenic 8-mile hike on a cool, windy morning wrapped in fog.' },
+            { location: 'Mill Creek', details: 'Hike #333: A rain-soaked hike with colorful umbrellas along the misty Mill creek Road.' },
+            { location: 'Vargas Plateau', details: 'Hike #281: A lovely morning hike under cloudy skies and intermittent light rain.' },
+            { location: 'Las Trampas', details: 'Hike #243: A charming and fun hike, which also afforded us opportunities for friendly snowball fights.' },
+            { location: 'Lake Chabot', details: 'Hike #238: An enchanting hike on a rainy day. Mother Nature cooperated by giving us an opportunity to hike...' },
+            { location: 'Pleasanton Ridge', details: 'Hike #225: A lovely hike while enjoying gentle drizzle and enchanting smell of the mountains after the first rain.' },
+            { location: 'Mission Peak', details: 'Hike #159: A nice hike... on a crisp, beautiful morning with cold gusty winds.' }
+        ];
+
+        // This is the corrected array
+        const breakfastHikes = [
+            { location: 'Dublin Ridge', details: 'Hike #250: Celebrated this special milestone hike with brunch at Appakadai.' },
+            { location: 'Castle Rock', details: 'Hike #296: Breakfast and coffee at Mylapore in San Jose made this outing truly delightful.' },
+            { location: 'Del Valle', details: 'Hike #284: The hike culminated with a delightful breakfast at Sri Venkatesh Bhavan.' },
+            { location: 'Del Valle', details: 'Hike #205: The hike was followed by brunch at Appakadai restaurant in Pleasanton.' },
+            { location: 'Santa Teresa County Park', details: 'Hike #202: ...finally brunch at Idly Express made it a very special morning.' },
+            { location: 'San Andreas Fault Trail', details: 'Hike #86: We concluded the morning with delicious brunch at Madras Cafe.' },
+            { location: 'Sunol Regional Park', details: 'Hike #83: A hike followed by brunch with friends is always a welcome conclusion.' },
+            { location: 'Vargas Plateau', details: 'Hike #75: South Indian breakfast after the hike makes hiking ever so tasty!' },
+            { location: 'Hayward Shoreline', details: 'Hike #29: Having breakfast at Anand Bhavan was equally enjoyable!' }
+        ];
+
+        // --- Chart & UI Logic ---
+
+        window.onload = () => {
+            renderHikesPerYearChart();
+            renderTopLocationsChart();
+            renderMilestones();
+            renderEpicHikes();
+            renderScenicHikes();
+            renderWeatherHikes();
+            renderBreakfastHikes();
+        };
+
+        // Render Hikes Per Year Bar Chart
+        function renderHikesPerYearChart() {
+            const ctx = document.getElementById('hikesPerYearChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(hikesPerYear),
+                    datasets: [{
+                        label: 'Number of Hikes',
+                        data: Object.values(hikesPerYear),
+                        backgroundColor: 'rgba(34, 139, 34, 0.6)', // Forest Green
+                        borderColor: 'rgba(34, 139, 34, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#e0e0e0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Top Locations Horizontal Bar Chart
+        function renderTopLocationsChart() {
+            const ctx = document.getElementById('topLocationsChart').getContext('2d');
+            // Sort data in DESCENDING order (b - a)
+            // This will put the highest count (Mission Peak) at index 0.
+            // Chart.js horizontal bar renders index 0 at the BOTTOM of the chart.
+            const sortedData = topLocations.sort((a, b) => b.count - a.count);
+            
+            const backgroundColors = [
+                'rgba(40, 167, 69, 0.8)',      // Darkest (for index 0, Mission Peak, at bottom)
+                'rgba(52, 199, 89, 0.8)',
+                'rgba(102, 212, 113, 0.8)',
+                'rgba(142, 222, 143, 0.8)',
+                'rgba(174, 230, 175, 0.8)',
+                'rgba(200, 237, 201, 0.8)',
+                'rgba(215, 241, 216, 0.8)',
+                'rgba(225, 245, 226, 0.8)',
+                'rgba(235, 248, 236, 0.8)',
+                'rgba(245, 252, 246, 0.8)'     // Lightest
+            ]; 
+
+            const borderColors = [
+                'rgba(40, 167, 69, 1)',      // Darkest
+                'rgba(52, 199, 89, 1)',
+                'rgba(102, 212, 113, 1)',
+                'rgba(142, 222, 143, 1)',
+                'rgba(174, 230, 175, 1)',
+                'rgba(200, 237, 201, 1)',
+                'rgba(215, 241, 216, 1)',
+                'rgba(225, 245, 226, 1)',
+                'rgba(235, 248, 236, 1)',
+                'rgba(245, 252, 246, 1)'     // Lightest
+            ]; 
+            
+            new Chart(ctx, {
+                type: 'bar', 
+                data: {
+                    labels: sortedData.map(item => item.name),
+                    datasets: [{
+                        label: 'Number of Visits',
+                        data: sortedData.map(item => item.count),
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // <-- ADDED this line to make the chart horizontal
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { // <-- This is now the value axis (count)
+                            beginAtZero: true,
+                            grid: { color: '#e0e0e0' }
+                        },
+                        y: { // <-- This is now the category axis (park names)
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Milestones
+        function renderMilestones() {
+            const list = document.getElementById('milestone-list');
+            list.innerHTML = ''; // Clear existing
+            milestones.forEach(item => {
+                const milestoneEl = document.createElement('div');
+                milestoneEl.className = 'relative pl-8';
+                
+                milestoneEl.innerHTML = `
+                    <!-- Timeline Dot -->
+                    <div class="absolute w-6 h-6 bg-green-700 rounded-full -left-3.5 border-4 border-white flex items-center justify-center text-white text-xs font-bold">
+                        ${item.hike.toString().slice(0,1)}
+                    </div>
+                    <!-- Content -->
+                    <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                        <span class="font-bold text-lg text-green-800">Hike #${item.hike}</span>
+                        <h3 class="text-xl font-semibold text-gray-900">${item.location}</h3>
+                        <time class="text-sm text-gray-500">${item.date}</time>
+                    </div>
+                `;
+                list.appendChild(milestoneEl);
+            });
+        }
+
+        // Render Epic Hikes
+        function renderEpicHikes() {
+            const list = document.getElementById('epic-hikes-list');
+            list.innerHTML = ''; // Clear existing
+            epicHikes.forEach(item => {
+                const hikeEl = document.createElement('li');
+                hikeEl.className = 'py-4 flex';
+                
+                hikeEl.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <svg class="w-8 h-8 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path></svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-gray-900">${item.location}</h3>
+                        <p class="text-sm text-gray-600">${item.details}</p>
+                    </div>
+                `;
+                list.appendChild(hikeEl);
+            });
+        }
+
+        // Render Scenic Hikes
+        function renderScenicHikes() {
+            const list = document.getElementById('scenic-hikes-list');
+            list.innerHTML = ''; // Clear existing
+            scenicHikes.forEach(item => {
+                const hikeEl = document.createElement('li');
+                hikeEl.className = 'py-4 flex';
+                
+                hikeEl.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-gray-900">${item.location}</h3>
+                        <p class="text-sm text-gray-600">${item.details}</p>
+                    </div>
+                `;
+                list.appendChild(hikeEl);
+            });
+        }
+
+        // Render Weather Hikes
+        function renderWeatherHikes() {
+            const list = document.getElementById('weather-hikes-list');
+            list.innerHTML = ''; // Clear existing
+            weatherHikes.forEach(item => {
+                const hikeEl = document.createElement('li');
+                hikeEl.className = 'py-4 flex';
+                
+                hikeEl.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-1.7-9.7C12.8 6.4 10.8 5 8.5 5a5 5 0 00-5 5.5V15z"></path></svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-gray-900">${item.location}</h3>
+                        <p class="text-sm text-gray-600">${item.details}</p>
+                    </div>
+                `;
+                list.appendChild(hikeEl);
+            });
+        }
+
+        // Render Breakfast Hikes
+        function renderBreakfastHikes() {
+            const list = document.getElementById('breakfast-hikes-list');
+            list.innerHTML = ''; // Clear existing
+            breakfastHikes.forEach(item => {
+                const hikeEl = document.createElement('li');
+                hikeEl.className = 'py-4 flex';
+                
+                hikeEl.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-semibold text-gray-900">${item.location}</h3>
+                        <p class="text-sm text-gray-600">${item.details}</p>
+                    </div>
+                `;
+                list.appendChild(hikeEl);
+            });
+        }
+
+    </script>
+</body>
+</html>
+
